@@ -10,7 +10,7 @@ export default function FlashCard({
   children,
 }: Props) {
   return (
-    <div className="relative w-[1100px] h-[700px] overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/90 p-12 shadow-[0_40px_120px_rgba(0,0,0,0.8)] backdrop-blur-sm">
+    <div className="relative flex h-[700px] w-[1100px] flex-col overflow-hidden rounded-3xl border border-white/10 bg-zinc-950/90 p-12 shadow-[0_40px_120px_rgba(0,0,0,0.8)] backdrop-blur-sm">
       {/* Top Bar */}
       <div className="flex items-center justify-between">
         <div className="font-mono text-xs tracking-[0.3em] text-[#40513B]">
@@ -32,19 +32,7 @@ export default function FlashCard({
       </h1>
 
       {/* Content */}
-      <div className="mt-10">{children}</div>
-
-      {/* Background File Tree */}
-      <div className="absolute right-12 bottom-12 whitespace-pre font-mono text-sm leading-7 text-white/[0.04] select-none">
-{`portfolio/
-├── profile.tsx
-├── skills.tsx
-├── projects.tsx
-├── certifications.tsx
-├── resume.pdf
-├── github.json
-└── contact.tsx`}
-      </div>
+      <div className="mt-10 min-h-0 flex-1">{children}</div>
     </div>
   );
 }

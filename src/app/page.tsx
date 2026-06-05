@@ -1,109 +1,196 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import FlashCard from "@/components/FlashCard";
+import ProfileCard from "@/components/cards/ProfileCard";
 import TechStackCard from "@/components/cards/TechStackCard";
+import ProjectsCard from "@/components/cards/ProjectsCard";
+import ProjectDetailCard from "@/components/cards/ProjectDetailCard";
+import CertificationsCard from "@/components/cards/CertificationsCard";
+import ResumeCard from "@/components/cards/ResumeCard";
+import type { Project } from "@/data/projects";
+
+const totalCards = 5;
 
 export default function Home() {
   const [currentCard, setCurrentCard] = useState(0);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const isProjectDetailOpen = currentCard === 2 && selectedProject !== null;
 
   const nextCard = () => {
-    setCurrentCard((prev) => (prev + 1) % 2);
+    if (isProjectDetailOpen) {
+      return;
+    }
+
+    setCurrentCard((prev) => (prev + 1) % totalCards);
   };
 
   const prevCard = () => {
-    setCurrentCard((prev) => (prev - 1 + 2) % 2);
+    if (isProjectDetailOpen) {
+      return;
+    }
+
+    setCurrentCard((prev) => (prev - 1 + totalCards) % totalCards);
   };
 
-  return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080a12] text-white">
+  const closeProjectDetail = () => {
+    if (isProjectDetailOpen) {
+      setSelectedProject(null);
+    }
+  };
 
-      {/* Grid */}
+  const navButtonClasses = `absolute top-1/2 z-20 flex h-16 w-16 -translate-y-1/2 items-center justify-center rounded-full border shadow-[0_22px_60px_rgba(0,0,0,0.45)] backdrop-blur-md transition duration-300 ${
+    isProjectDetailOpen
+      ? "pointer-events-none border-white/5 bg-white/[0.03] text-white/15"
+      : "border-white/10 bg-white/5 text-zinc-300 hover:-translate-y-[52%] hover:border-[#40513B] hover:bg-white/10 hover:text-white"
+  }`;
+
+  return (
+    <main
+      onPointerDown={closeProjectDetail}
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080a12] text-white"
+    >
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px]" />
 
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.6em] text-zinc-600">
+      <div className="absolute left-1/2 top-10 -translate-x-1/2 font-mono text-[10px] tracking-[0.6em] text-zinc-600">
         MARC ANDRIE PABELLO
       </div>
 
-      {currentCard === 0 && (
-        <FlashCard
-          section="01 / PROFILE"
-          title={`MARC
+      <div
+        className="relative z-10"
+        onPointerDown={(event) => event.stopPropagation()}
+      >
+        {currentCard === 0 && (
+          <FlashCard
+            section="01 / PROFILE"
+            title={`MARC
       ANDRIE.`}
+          >
+            <ProfileCard />
+          </FlashCard>
+        )}
+
+        {currentCard === 1 && (
+          <FlashCard
+            section="02 / TECH STACK"
+            title={`TECH
+      STACK.`}
+          >
+            <TechStackCard />
+          </FlashCard>
+        )}
+
+        {currentCard === 2 && !selectedProject && (
+          <FlashCard
+            section="03 / PROJECTS"
+            title={`PROJECT
+      SHOWCASE.`}
+          >
+            <ProjectsCard onProjectClick={setSelectedProject} />
+          </FlashCard>
+        )}
+
+        {currentCard === 2 && selectedProject && (
+          <FlashCard
+            section="03 / PROJECTS"
+            title={`PROJECT
+      DETAIL.`}
+          >
+            <ProjectDetailCard
+              project={selectedProject}
+              onBack={() => setSelectedProject(null)}
+            />
+          </FlashCard>
+        )}
+
+        {currentCard === 3 && (
+          <FlashCard
+            section="04 / CERTIFICATIONS"
+            title={`CERTIFICATIONS.`}
+          >
+            <CertificationsCard />
+          </FlashCard>
+        )}
+
+        {currentCard === 4 && (
+          <FlashCard
+            section="05 / RESUME"
+            title={`RESUME
+      CV.`}
+          >
+            <ResumeCard />
+          </FlashCard>
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute bottom-8 right-8 font-mono text-sm leading-7 text-white/[0.08] select-none">
+        <div>portfolio/</div>
+        <div
+          className={`transition-colors duration-500 ${
+            currentCard === 0 ? "text-zinc-500" : ""
+          }`}
         >
-          <div className="mt-6 grid grid-cols-[1.5fr_1fr] gap-16">
+          |-- profile.tsx
+        </div>
+        <div
+          className={`transition-colors duration-500 ${
+            currentCard === 1 ? "text-zinc-500" : ""
+          }`}
+        >
+          |-- skills.tsx
+        </div>
+        <div
+          className={`transition-colors duration-500 ${
+            currentCard === 2 ? "text-zinc-500" : ""
+          }`}
+        >
+          |-- projects.tsx
+        </div>
+        <div
+          className={`transition-colors duration-500 ${
+            currentCard === 3 ? "text-zinc-500" : ""
+          }`}
+        >
+          |-- certifications.tsx
+        </div>
+        <div
+          className={`transition-colors duration-500 ${
+            currentCard === 4 ? "text-zinc-500" : ""
+          }`}
+        >
+          |-- resume.pdf
+        </div>
+        <div>\-- contact.tsx</div>
+      </div>
 
-            {/* LEFT */}
-            <div>
-              <p className="text-lg leading-8 text-zinc-300">
-                Computer Science graduate focused on building modern web
-                applications using ASP.NET Core MVC, SQL Server, and
-                TypeScript.
-              </p>
-
-              <p className="mt-6 text-lg leading-8 text-zinc-500">
-                Interested in software engineering, data analytics,
-                and enterprise systems.
-              </p>
-            </div>
-
-            {/* RIGHT */}
-            <div>
-              <div className="mb-5 font-mono text-xs tracking-[0.3em] text-[#40513B]">
-                STATUS
-              </div>
-
-              <div className="space-y-4 text-sm">
-                <div>
-                  <span className="block text-zinc-500">
-                    LOCATION
-                  </span>
-                  <span>Dasmariñas, Cavite</span>
-                </div>
-
-                <div>
-                  <span className="block text-zinc-500">
-                    FOCUS
-                  </span>
-                  <span>Software Engineering</span>
-                </div>
-
-                <div>
-                  <span className="block text-zinc-500">
-                    LEARNING
-                  </span>
-                  <span>SAP</span>
-                </div>
-
-                <div>
-                  <span className="block text-zinc-500">
-                    STATUS
-                  </span>
-                  <span className="text-[#40513B]">
-                    Open To Work
-                  </span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </FlashCard>
-      )}
-
-      {currentCard === 1 && (
-        <FlashCard section="02 / TECH STACK" title={`TECH
-      STACK.`}>
-          <TechStackCard />
-        </FlashCard>
-      )}
-
-      <button onClick={prevCard} aria-label="Previous card" className="absolute left-6 top-1/2 -translate-y-1/2 flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/5 text-2xl text-white shadow-[0_20px_50px_rgba(0,0,0,0.35)] transition hover:border-[#40513B] hover:bg-white/10">
-        ←
+      <button
+        onClick={prevCard}
+        aria-disabled={isProjectDetailOpen}
+        tabIndex={isProjectDetailOpen ? -1 : 0}
+        aria-label={
+          isProjectDetailOpen
+            ? "Previous card disabled while project detail is open"
+            : "Previous card"
+        }
+        className={`${navButtonClasses} left-6`}
+      >
+        <ChevronLeft size={28} strokeWidth={1.4} />
       </button>
 
-      <button onClick={nextCard} aria-label="Next card" className="absolute right-6 top-1/2 -translate-y-1/2 flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/5 text-2xl text-white shadow-[0_20px_50px_rgba(0,0,0,0.35)] transition hover:border-[#40513B] hover:bg-white/10">
-        →
+      <button
+        onClick={nextCard}
+        aria-disabled={isProjectDetailOpen}
+        tabIndex={isProjectDetailOpen ? -1 : 0}
+        aria-label={
+          isProjectDetailOpen
+            ? "Next card disabled while project detail is open"
+            : "Next card"
+        }
+        className={`${navButtonClasses} right-6`}
+      >
+        <ChevronRight size={28} strokeWidth={1.4} />
       </button>
     </main>
   );
