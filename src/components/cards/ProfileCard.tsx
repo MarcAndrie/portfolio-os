@@ -5,7 +5,7 @@ const statusIcons = [MapPin, Code2, GraduationCap, Sparkles];
 
 export default function ProfileCard() {
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.3fr)_minmax(260px,0.7fr)] gap-10">
+    <div className="grid h-auto md:h-full min-h-0 grid-cols-1 md:grid-cols-[minmax(0,1.3fr)_minmax(260px,0.7fr)] gap-6 md:gap-10">
       <div className="flex min-w-0 flex-col justify-start gap-8">
         <div>
           <div className="mb-5 font-mono text-xs tracking-[0.3em] text-[#40513B]">
@@ -19,7 +19,7 @@ export default function ProfileCard() {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {profile.strengths.map((strength, idx) => (
             <div
               key={strength}
@@ -34,7 +34,7 @@ export default function ProfileCard() {
         </div>
       </div>
 
-      <aside className="flex min-h-0 flex-col justify-between border-l border-white/10 pl-8">
+      <aside className="flex min-h-0 flex-col gap-6 md:gap-0 justify-between border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-8">
         <div>
           <div className="mb-5 font-mono text-xs tracking-[0.3em] text-[#40513B]">
             STATUS

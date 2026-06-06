@@ -29,14 +29,14 @@ export default function ProjectsCard({ onProjectClick }: ProjectsCardProps) {
   };
 
   return (
-    <div className="h-full min-h-0">
-      <div className="grid h-full min-h-0 grid-cols-[64px_1fr] gap-6">
-        <aside className="flex min-h-0 flex-col items-center justify-between border-r border-white/10 pr-4">
-          <div className="font-mono text-[10px] tracking-[0.25em] text-zinc-500 [writing-mode:vertical-rl]">
+    <div className="h-auto md:h-full min-h-0">
+      <div className="grid h-auto md:h-full min-h-0 grid-cols-1 md:grid-cols-[64px_1fr] gap-4 md:gap-6">
+        <aside className="flex min-h-0 flex-row md:flex-col items-center justify-between border-b pb-4 md:pb-0 md:border-b-0 md:border-r border-white/10 pr-0 md:pr-4 gap-4 md:gap-0">
+          <div className="font-mono text-[10px] tracking-[0.25em] text-zinc-500 md:[writing-mode:vertical-rl]">
             PAGE {currentPage + 1}/{totalPages}
           </div>
 
-          <div className="flex flex-col items-center gap-3">
+          <div className="flex flex-row md:flex-col items-center gap-3">
             {Array.from({ length: totalPages }).map((_, pageIndex) => (
               <button
                 key={pageIndex}
@@ -51,7 +51,7 @@ export default function ProjectsCard({ onProjectClick }: ProjectsCardProps) {
             ))}
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-row md:flex-col gap-2">
             <button
               onClick={prevPage}
               aria-label="Previous project page"
@@ -70,7 +70,7 @@ export default function ProjectsCard({ onProjectClick }: ProjectsCardProps) {
           </div>
         </aside>
 
-        <div className="grid h-full min-h-0 grid-cols-2 gap-6">
+        <div className="grid h-auto md:h-full min-h-0 grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
           {displayedProjects.map((project) => (
             <button
               key={project.id}

@@ -3,7 +3,7 @@ import { resume } from "@/data/resume";
 
 export default function ResumeCard() {
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-10">
+    <div className="grid h-auto md:h-full min-h-0 grid-cols-1 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-6 md:gap-10">
       <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-6">
         <div className="min-w-0">
           <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#40513B]/15 text-[#40513B]">
@@ -42,7 +42,7 @@ export default function ResumeCard() {
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col overflow-hidden border-l border-white/10 pl-8">
+      <div className="flex min-w-0 flex-col gap-6 md:gap-0 overflow-hidden border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-8">
         <div className="border-b border-white/10 pb-5">
           <div className="mb-3 font-mono text-xs tracking-[0.3em] text-[#40513B]">
             CV SNAPSHOT

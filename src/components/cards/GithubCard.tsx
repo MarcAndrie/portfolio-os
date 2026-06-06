@@ -36,9 +36,9 @@ const levelColors = [
 
 export default function GithubCard() {
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] gap-8">
+    <div className="grid h-auto md:h-full min-h-0 grid-cols-1 md:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] gap-6 md:gap-8">
       {/* Left Column: Stats & Contribution Map & Top Languages */}
-      <div className="flex min-h-0 flex-col justify-between">
+      <div className="flex min-h-0 flex-col gap-6 md:gap-0 justify-between">
         {/* Profile Stats Header */}
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
           <div className="flex items-center justify-between mb-4">
@@ -115,7 +115,7 @@ export default function GithubCard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
             {githubData.topLanguages.map((lang) => (
               <div
                 key={lang.name}
@@ -136,14 +136,14 @@ export default function GithubCard() {
       </div>
 
       {/* Right Column: Repositories & Logs */}
-      <aside className="flex min-h-0 flex-col justify-between border-l border-white/10 pl-8">
+      <aside className="flex min-h-0 flex-col gap-6 md:gap-0 justify-between border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-8">
         <div className="flex-1 flex flex-col min-h-0">
           <div className="mb-4 font-mono text-xs tracking-[0.3em] text-[#40513B] uppercase">
             Repositories
           </div>
           
           <div 
-            className="space-y-3 overflow-y-auto flex-1 pr-1 min-h-0 scrollbar-thin scrollbar-thumb-white/10"
+            className="space-y-3 md:overflow-y-auto md:flex-1 pr-1 md:min-h-0 scrollbar-thin scrollbar-thumb-white/10"
             onWheel={(e) => e.stopPropagation()}
           >
             {githubData.repositories.map((repo) => (

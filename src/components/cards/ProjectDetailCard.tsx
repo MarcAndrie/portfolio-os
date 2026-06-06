@@ -13,7 +13,7 @@ export default function ProjectDetailCard({
   onBack,
 }: ProjectDetailCardProps) {
   return (
-    <div className="grid h-full min-h-0 grid-cols-[0.9fr_1.1fr] gap-10">
+    <div className="grid h-auto md:h-full min-h-0 grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-6 md:gap-10">
       <div className="flex min-h-0 flex-col gap-4">
         <div className="flex h-64 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-[#40513B]/20 to-white/5">
           <div className="text-center">
@@ -42,7 +42,7 @@ export default function ProjectDetailCard({
         </button>
       </div>
 
-      <div className="flex h-full min-h-0 flex-col overflow-hidden border-l border-white/10 pl-8">
+      <div className="flex h-full min-h-0 flex-col overflow-hidden border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-8">
         <div className="border-b border-white/10 pb-5">
           <div className="mb-3 flex items-center justify-between gap-4">
             <div className="font-mono text-xs tracking-[0.3em] text-[#40513B]">

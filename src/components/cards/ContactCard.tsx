@@ -58,7 +58,7 @@ export default function ContactCard() {
   };
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] gap-10">
+    <div className="grid h-auto md:h-full min-h-0 grid-cols-1 md:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] gap-6 md:gap-10">
       {/* Left Column: CTA & Terminal Prompt */}
       <div className="flex min-w-0 flex-col justify-start gap-8">
         <div>
@@ -112,7 +112,7 @@ export default function ContactCard() {
       </div>
 
       {/* Right Column: Connection Nodes */}
-      <aside className="flex min-h-0 flex-col justify-between border-l border-white/10 pl-8">
+      <aside className="flex min-h-0 flex-col gap-6 md:gap-0 justify-between border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-8">
         <div>
           <div className="mb-5 font-mono text-xs tracking-[0.3em] text-[#40513B] uppercase">
             CONNECTIVITY
