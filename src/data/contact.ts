@@ -8,7 +8,7 @@ export interface ContactLink {
 export const contactData = {
   email: "marcandrie.pabello@gmail.com",
   github: "https://github.com/MarcAndrie",
-  linkedin: "https://linkedin.com/in/marcandriepabello",
+  linkedin: "https://linkedin.com/in/marc-andrie-pabello",
   location: "Dasmariñas, Cavite, Philippines",
   cta: "Let's Build Something.",
   subtext: "Interested in enterprise workflows, software engineering roles, or collaboration? Let's connect. I'm always looking to build clean solutions to practical problems.",
@@ -28,7 +28,7 @@ export const contactData = {
     {
       label: "LinkedIn",
       value: "linkedin.com/in/marcandriepabello",
-      href: "https://linkedin.com/in/marcandriepabello",
+      href: "https://www.linkedin.com/in/marc-andrie-pabello/",
       type: "linkedin",
     },
     {

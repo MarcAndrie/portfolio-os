@@ -1,5 +1,6 @@
+import { useState, useEffect } from "react";
 import { GitBranch, GitCommit, GitFork, Star } from "lucide-react";
-import { githubData } from "@/data/github";
+import { githubData, GithubRepo, GithubCommit, GithubLanguage } from "@/data/github";
 
 const GithubIcon = ({ size = 20 }: { size?: number }) => (
   <svg
@@ -34,7 +35,197 @@ const levelColors = [
   "bg-[#40513B] border-[#40513B]/40",
 ];
 
+const LANGUAGE_COLORS: Record<string, string> = {
+  "C#": "#178600",
+  "TypeScript": "#3178c6",
+  "JavaScript": "#f1e05a",
+  "HTML": "#e34c26",
+  "CSS": "#563d7c",
+  "Python": "#3572A5",
+  "Go": "#00ADD8",
+  "Rust": "#dea584",
+  "Ruby": "#701516",
+  "Java": "#b07219",
+  "C++": "#f34b7d",
+  "C": "#555555",
+  "Shell": "#89e051",
+  "PHP": "#4F5D95",
+  "Swift": "#F05138",
+  "Kotlin": "#A97BFF",
+};
+
+interface LangAccumulator {
+  size: number;
+  count: number;
+}
+
+function getRelativeTime(dateString: string): string {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  if (isNaN(diffMs)) return "recently";
+  const diffSecs = Math.floor(diffMs / 1000);
+  const diffMins = Math.floor(diffSecs / 60);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffSecs < 60) return "just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays === 1) return "yesterday";
+  if (diffDays < 7) return `${diffDays} days ago`;
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 export default function GithubCard() {
+  const [profile, setProfile] = useState({
+    username: githubData.username,
+    profileUrl: githubData.profileUrl,
+    stats: githubData.stats,
+  });
+  const [repos, setRepos] = useState<GithubRepo[]>(githubData.repositories);
+  const [languages, setLanguages] = useState<GithubLanguage[]>(githubData.topLanguages);
+  const [commits, setCommits] = useState<GithubCommit[]>(githubData.recentCommits);
+  const [isLive, setIsLive] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const fetchProfile = async () => {
+      try {
+        const res = await fetch("https://api.github.com/users/MarcAndrie");
+        if (!res.ok) throw new Error(`Status ${res.status}`);
+        const data = await res.json();
+        if (active) {
+          setProfile(prev => ({
+            ...prev,
+            stats: {
+              repositories: data.public_repos ?? prev.stats.repositories,
+              followers: data.followers ?? prev.stats.followers,
+              following: data.following ?? prev.stats.following,
+              contributions: prev.stats.contributions,
+            }
+          }));
+          setIsLive(true);
+        }
+      } catch (e) {
+        console.warn("Error fetching GitHub profile, using fallback:", e);
+      }
+    };
+
+    const fetchRepos = async () => {
+      try {
+        const res = await fetch("https://api.github.com/users/MarcAndrie/repos?sort=updated&per_page=10");
+        if (!res.ok) throw new Error(`Status ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error("Expected array of repos");
+
+        if (active) {
+          const mappedRepos: GithubRepo[] = data.map((repo: any) => ({
+            name: repo.name,
+            description: repo.description || "No description provided.",
+            stars: repo.stargazers_count ?? 0,
+            forks: repo.forks_count ?? 0,
+            language: repo.language || "TypeScript",
+            href: repo.html_url,
+          }));
+          // Show top 3 repositories to maintain the layout size constraints
+          setRepos(mappedRepos.slice(0, 3));
+
+          // Calculate top languages dynamically
+          const langMap: Record<string, LangAccumulator> = {};
+          let totalSize = 0;
+
+          data.forEach((repo: any) => {
+            if (!repo.language) return;
+            const lang = repo.language;
+            const size = repo.size || 0;
+            if (!langMap[lang]) {
+              langMap[lang] = { size: 0, count: 0 };
+            }
+            langMap[lang].size += size;
+            langMap[lang].count += 1;
+            totalSize += size;
+          });
+
+          const langs: { name: string; value: number }[] = [];
+          if (totalSize > 0) {
+            Object.entries(langMap).forEach(([name, d]) => {
+              langs.push({ name, value: d.size });
+            });
+          } else {
+            let totalCount = 0;
+            Object.entries(langMap).forEach(([name, d]) => {
+              langs.push({ name, value: d.count });
+              totalCount += d.count;
+            });
+            totalSize = totalCount;
+          }
+
+          let calculatedLanguages: GithubLanguage[] = langs
+            .map((l) => {
+              const percentage = totalSize > 0 ? Math.round((l.value / totalSize) * 100) : 0;
+              return {
+                name: l.name,
+                percentage,
+                color: LANGUAGE_COLORS[l.name] || "#858585",
+              };
+            })
+            .filter((l) => l.percentage > 0)
+            .sort((a, b) => b.percentage - a.percentage);
+
+          if (calculatedLanguages.length > 0) {
+            const sum = calculatedLanguages.reduce((acc, curr) => acc + curr.percentage, 0);
+            if (sum !== 100 && sum > 0) {
+              calculatedLanguages[0].percentage += (100 - sum);
+            }
+            setLanguages(calculatedLanguages.slice(0, 4));
+          }
+          setIsLive(true);
+        }
+      } catch (e) {
+        console.warn("Error fetching GitHub repos, using fallback:", e);
+      }
+    };
+
+    const fetchEvents = async () => {
+      try {
+        const res = await fetch("https://api.github.com/users/MarcAndrie/events");
+        if (!res.ok) throw new Error(`Status ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error("Expected array of events");
+
+        const pushEvents = data.filter((e: any) => e.type === "PushEvent");
+        if (pushEvents.length > 0 && active) {
+          const mappedCommits: GithubCommit[] = [];
+          pushEvents.forEach((event: any) => {
+            const repoName = event.repo.name.replace(/^MarcAndrie\//, "");
+            const commitsList = event.payload.commits || [];
+            commitsList.forEach((c: any) => {
+              mappedCommits.push({
+                repo: repoName,
+                message: c.message || "Pushed updates",
+                date: getRelativeTime(event.created_at),
+              });
+            });
+          });
+          if (mappedCommits.length > 0) {
+            setCommits(mappedCommits.slice(0, 3));
+          }
+          setIsLive(true);
+        }
+      } catch (e) {
+        console.warn("Error fetching GitHub events, using fallback:", e);
+      }
+    };
+
+    Promise.allSettled([fetchProfile(), fetchRepos(), fetchEvents()]);
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="grid h-auto md:h-full min-h-0 grid-cols-1 md:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] gap-6 md:gap-8">
       {/* Left Column: Stats & Contribution Map & Top Languages */}
@@ -47,23 +238,33 @@ export default function GithubCard() {
                 <GithubIcon size={20} />
               </div>
               <div>
-                <div className="text-sm font-semibold text-white">@{githubData.username}</div>
+                <div className="flex items-center gap-1.5 text-sm font-semibold text-white">
+                  <span>@{profile.username}</span>
+                  {isLive ? (
+                    <span className="relative flex h-1.5 w-1.5" title="Live API connected">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                    </span>
+                  ) : (
+                    <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" title="Offline / cached data fallback" />
+                  )}
+                </div>
                 <a
-                  href={githubData.profileUrl}
+                  href={profile.profileUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="font-mono text-[10px] text-zinc-500 hover:text-[#40513B] transition"
                 >
-                  github.com/{githubData.username}
+                  github.com/{profile.username}
                 </a>
               </div>
             </div>
             <div className="flex gap-4 font-mono text-[10px] text-zinc-400">
               <div>
-                <span className="text-white font-bold">{githubData.stats.repositories}</span> Repos
+                <span className="text-white font-bold">{profile.stats.repositories}</span> Repos
               </div>
               <div>
-                <span className="text-white font-bold">{githubData.stats.followers}</span> Followers
+                <span className="text-white font-bold">{profile.stats.followers}</span> Followers
               </div>
             </div>
           </div>
@@ -72,7 +273,7 @@ export default function GithubCard() {
           <div className="mt-5 border-t border-white/10 pt-4">
             <div className="flex items-center justify-between text-xs mb-2">
               <span className="text-zinc-400 font-mono text-[10px] uppercase tracking-wider">Contribution Matrix</span>
-              <span className="text-zinc-500 font-mono text-[9px]">{githubData.stats.contributions} Commits / Year</span>
+              <span className="text-zinc-500 font-mono text-[9px]">{profile.stats.contributions} Commits / Year</span>
             </div>
             
             <div className="flex gap-3 items-center">
@@ -104,7 +305,7 @@ export default function GithubCard() {
             
             {/* Combined Language Bar */}
             <div className="flex h-3 w-full overflow-hidden rounded-full bg-white/5 border border-white/10 p-[1px]">
-              {githubData.topLanguages.map((lang) => (
+              {languages.map((lang) => (
                 <div
                   key={lang.name}
                   style={{ width: `${lang.percentage}%`, backgroundColor: lang.color }}
@@ -116,7 +317,7 @@ export default function GithubCard() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-            {githubData.topLanguages.map((lang) => (
+            {languages.map((lang) => (
               <div
                 key={lang.name}
                 className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] p-2.5 hover:border-zinc-700 transition"
@@ -146,7 +347,7 @@ export default function GithubCard() {
             className="space-y-3 md:overflow-y-auto md:flex-1 pr-1 md:min-h-0 scrollbar-thin scrollbar-thumb-white/10"
             onWheel={(e) => e.stopPropagation()}
           >
-            {githubData.repositories.map((repo) => (
+            {repos.map((repo) => (
               <a
                 key={repo.name}
                 href={repo.href}
@@ -188,7 +389,7 @@ export default function GithubCard() {
             Console Feed / Commits
           </div>
           <div className="rounded-lg bg-black/40 border border-white/5 p-3 text-[10px] space-y-1.5 text-zinc-500 overflow-hidden leading-4">
-            {githubData.recentCommits.map((commit, idx) => (
+            {commits.map((commit, idx) => (
               <div key={idx} className="flex gap-2 items-start">
                 <GitCommit size={10} className="text-[#40513B] shrink-0 mt-0.5" />
                 <div className="truncate">
