@@ -327,22 +327,22 @@ Phase 1
 ✔ Profile
 
 Phase 2
-Tech Stack
+✔ Tech Stack
 
 Phase 3
-Projects
+✔ Projects
 
 Phase 4
-Certifications
+✔ Certifications
 
 Phase 5
-Resume
+✔ Resume
 
 Phase 6
-GitHub
+✔ GitHub
 
 Phase 7
-Contact
+✔ Contact
 
 Phase 8
 Navigation

@@ -6,7 +6,7 @@ const statusIcons = [MapPin, Code2, GraduationCap, Sparkles];
 export default function ProfileCard() {
   return (
     <div className="grid h-full min-h-0 grid-cols-[minmax(0,1.3fr)_minmax(260px,0.7fr)] gap-10">
-      <div className="flex min-w-0 flex-col justify-between">
+      <div className="flex min-w-0 flex-col justify-start gap-8">
         <div>
           <div className="mb-5 font-mono text-xs tracking-[0.3em] text-[#40513B]">
             CURRENTLY

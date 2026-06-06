@@ -14,7 +14,10 @@ const statusIcon = {
 export default function CertificationsCard() {
   return (
     <div className="grid h-full min-h-0 grid-cols-[1fr_280px] gap-8">
-      <div className="flex min-h-0 flex-col gap-4">
+      <div 
+        className="flex min-h-0 flex-col gap-4 overflow-y-auto pr-2"
+        onWheel={(e) => e.stopPropagation()}
+      >
         {certifications.map((certification, idx) => {
           const StatusIcon = statusIcon[certification.status];
 

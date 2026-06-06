@@ -58,19 +58,9 @@ export default function ProjectDetailCard({
           </h2>
         </div>
 
-        {/* STYLISH SCROLLBAR MODIFICATIONS ADDED HERE:
-          - [&::-webkit-scrollbar]:w-1.5 -> Makes it thin (6px)
-          - [&::-webkit-scrollbar-track]:bg-transparent -> Hides the track background
-          - [&::-webkit-scrollbar-thumb]:bg-zinc-800 -> Gives it a slick, near-black dark tone
-          - [&::-webkit-scrollbar-thumb]:rounded-full -> Makes the edges perfectly round
-        */}
-        <div className="min-h-0 flex-1 overflow-y-auto pr-3 pt-5 
-          [&::-webkit-scrollbar]:w-1.5
-          [&::-webkit-scrollbar-track]:bg-transparent
-          [&::-webkit-scrollbar-thumb]:bg-zinc-800
-          [&::-webkit-scrollbar-thumb]:rounded-full
-          hover:[&::-webkit-scrollbar-thumb]:bg-zinc-700
-          transition-colors"
+        <div
+          className="min-h-0 flex-1 overflow-y-auto pr-3 pt-5"
+          onWheel={(e) => e.stopPropagation()}
         >
           <div className="grid grid-cols-[120px_1fr] gap-x-6 gap-y-5 text-xs">
             <div className="font-mono tracking-[0.25em] text-[#40513B]">

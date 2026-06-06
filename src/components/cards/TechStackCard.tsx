@@ -1,7 +1,86 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
 import { Braces, Code2, Database, Terminal } from "lucide-react";
 import { coreStack, techStack } from "@/data/techStack";
 
 const categoryIcons = [Code2, Braces, Database, Terminal];
+
+interface CarouselProps {
+  items: string[];
+}
+
+function TechStackCarousel({ items }: CarouselProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const itemHeight = 28;
+  const visibleCount = 4;
+  const maxIndex = items.length - visibleCount;
+
+  const handleNext = (e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation();
+    }
+    setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
+  };
+
+  useEffect(() => {
+    if (isHovered) {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+      return;
+    }
+
+    timerRef.current = setInterval(() => {
+      handleNext();
+    }, 2500);
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [isHovered, maxIndex]);
+
+  return (
+    <div
+      className="relative w-full overflow-hidden h-[112px] cursor-pointer select-none"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onClick={() => handleNext()}
+    >
+      {/* Sliding Track */}
+      <div
+        className="flex flex-col transition-transform duration-500 ease-in-out"
+        style={{
+          transform: `translateY(-${currentIndex * itemHeight}px)`,
+        }}
+      >
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          const isActive = idx >= currentIndex && idx < currentIndex + visibleCount;
+
+          return (
+            <div
+              key={item}
+              className={`flex h-[28px] items-center gap-3 text-sm leading-5 transition-colors duration-300 ${
+                isActive ? "text-zinc-300" : "text-zinc-300/30"
+              } hover:text-white`}
+            >
+              <span className="font-mono text-[#40513B] shrink-0">
+                {isLast ? "\\--" : "|--"}
+              </span>
+              <span className="truncate">{item}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function TechStackCard() {
   return (
@@ -26,18 +105,24 @@ export default function TechStackCard() {
                 />
               </div>
 
-              <div className="min-h-0 space-y-2 overflow-hidden">
-                {group.items.map((item, idx) => (
-                  <div
-                    key={item}
-                    className="flex items-center gap-3 text-sm leading-5 text-zinc-300"
-                  >
-                    <span className="font-mono text-[#40513B]">
-                      {idx === group.items.length - 1 ? "\\--" : "|--"}
-                    </span>
-                    <span className="truncate">{item}</span>
+              <div className="min-h-0 flex-1 flex flex-col justify-center">
+                {group.items.length > 5 ? (
+                  <TechStackCarousel items={group.items} />
+                ) : (
+                  <div className="space-y-2 overflow-hidden">
+                    {group.items.map((item, idx) => (
+                      <div
+                        key={item}
+                        className="flex items-center gap-3 text-sm leading-5 text-zinc-300"
+                      >
+                        <span className="font-mono text-[#40513B]">
+                          {idx === group.items.length - 1 ? "\\--" : "|--"}
+                        </span>
+                        <span className="truncate">{item}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
             </section>
           );
