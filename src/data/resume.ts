@@ -1,7 +1,7 @@
 export const resume = {
   fileName: "CV-Marc_Andrie.",
-  href: "/Resume_Pabello-Marc-Andrie.pdf",
-  updated: "June 2026",
+  href: "src\\app\\CV_Pabello-Marc-Andrie.pdf",
+  updated: "July 2026",
   role: "Software Engineering",
   summary:
     "Computer Science graduate focused on modern web applications, enterprise systems, and practical developer tooling.",

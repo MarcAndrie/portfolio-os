@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Marc Andrie | Portfolio OS",
+  title: "My Portfolio",
   description: "Personal operating system-style portfolio built with Next.js, showcasing C#, ASP.NET Core, TypeScript, and interactive desktop card mechanics.",
 };
 
